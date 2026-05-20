@@ -19,6 +19,7 @@ interface CommentModalProps {
   commentsCount: number;
   onCommentAdded?: () => void;
   onCommentDeleted?: () => void;
+  onRequireLogin?: (reason: string) => void;
 }
 
 export function CommentModal({
@@ -28,6 +29,7 @@ export function CommentModal({
   commentsCount: initialCount,
   onCommentAdded,
   onCommentDeleted,
+  onRequireLogin,
 }: CommentModalProps) {
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -202,9 +204,14 @@ export function CommentModal({
               </Button>
             </form>
           ) : (
-            <p className="text-center text-xs text-muted-foreground font-montserrat py-1">
-              Please sign in to join the conversation.
-            </p>
+            <div className="text-center py-1">
+              <button 
+                onClick={() => onRequireLogin?.('To join the conversation,')}
+                className="text-xs text-primary font-montserrat hover:underline cursor-pointer"
+              >
+                Sign in to join the conversation
+              </button>
+            </div>
           )}
         </div>
       </DialogContent>

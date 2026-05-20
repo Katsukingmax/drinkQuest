@@ -49,16 +49,24 @@ function SwipeCard({ post, isTop, stackIndex, onSwipeRight, onSwipeLeft, onOpenC
   const stackScale = [1, 0.96, 0.92][stackIndex] ?? 0.88;
   const stackY = [0, 18, 32][stackIndex] ?? 44;
 
+  const { profile } = useAuth();
+
+  // ── Modified: Snap back if not logged in ──
   const handleDragEnd = async (_: unknown, info: { offset: { x: number }; velocity: { x: number } }) => {
     const xOffset = info.offset.x;
     const xVelocity = info.velocity.x;
 
     if (xOffset > SWIPE_THRESHOLD || xVelocity > SWIPE_VELOCITY_THRESHOLD) {
+      if (!profile) {
+        onSwipeRight(); // Trigger login prompt
+        animate(x, 0, { type: 'spring', stiffness: 300, damping: 28 });
+        return;
+      }
       // fly out right
       await animate(x, 600, { duration: 0.28, ease: [0.25, 1, 0.5, 1] });
       onSwipeRight();
     } else if (xOffset < -SWIPE_THRESHOLD || xVelocity < -SWIPE_VELOCITY_THRESHOLD) {
-      // fly out left
+      // fly out left (skip always allowed)
       await animate(x, -600, { duration: 0.28, ease: [0.25, 1, 0.5, 1] });
       onSwipeLeft();
     } else {
@@ -245,8 +253,6 @@ export default function SocialSwipePage() {
         .select('*, profiles:user_id(username, avatar_url)')
         .order('created_at', { ascending: false })
         .limit(50);
-
-      if (profile) query = query.neq('user_id', profile.id);
 
       // Simple keyword search across multiple fields
       const filter = searchQuery;
@@ -513,6 +519,10 @@ export default function SocialSwipePage() {
           open={commentsModalOpen}
           onOpenChange={setCommentsModalOpen}
           commentsCount={posts[currentIndex].comments_count}
+          onRequireLogin={(reason) => {
+            setCommentsModalOpen(false);
+            requireLogin(reason);
+          }}
           onCommentAdded={() => {
             setPosts((prev) => {
               const updated = [...prev];
