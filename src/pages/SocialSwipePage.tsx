@@ -7,6 +7,7 @@ import { motion, useMotionValue, useTransform, animate } from 'motion/react';
 import { Heart, X, Bookmark, MessageCircle, RefreshCw, Search, SearchX } from 'lucide-react';
 import { toast } from 'sonner';
 import { LoginPromptModal } from '@/components/common/LoginPromptModal';
+import { CommentModal } from '@/components/common/CommentModal';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -29,12 +30,13 @@ interface SwipeCardProps {
   stackIndex: number;  // 0 = top, 1 = next, 2 = further back
   onSwipeRight: () => void;
   onSwipeLeft: () => void;
+  onOpenComments: () => void;
 }
 
 const SWIPE_THRESHOLD = 100;
 const SWIPE_VELOCITY_THRESHOLD = 400;
 
-function SwipeCard({ post, isTop, stackIndex, onSwipeRight, onSwipeLeft }: SwipeCardProps) {
+function SwipeCard({ post, isTop, stackIndex, onSwipeRight, onSwipeLeft, onOpenComments }: SwipeCardProps) {
   const x = useMotionValue(0);
 
   // Rotate card while dragging
@@ -200,10 +202,16 @@ function SwipeCard({ post, isTop, stackIndex, onSwipeRight, onSwipeLeft }: Swipe
                 </span>
               </div>
               {post.comments_count != null && (
-                <div className="flex items-center gap-1.5 text-white/50">
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenComments();
+                  }}
+                  className="flex items-center gap-1.5 text-white/50 hover:text-white transition-colors cursor-pointer relative z-30"
+                >
                   <MessageCircle className="h-3.5 w-3.5" />
                   <span className="font-montserrat text-xs tabular-nums">{post.comments_count}</span>
-                </div>
+                </button>
               )}
             </div>
           </div>
@@ -221,6 +229,7 @@ export default function SocialSwipePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [loginPromptOpen, setLoginPromptOpen] = useState(false);
   const [loginPromptReason, setLoginPromptReason] = useState('');
+  const [commentsModalOpen, setCommentsModalOpen] = useState(false);
   const { profile } = useAuth();
 
   // Ref to drive programmatic swipe from buttons
@@ -394,6 +403,7 @@ export default function SocialSwipePage() {
                       stackIndex={stackIndex}
                       onSwipeRight={handleSwipeRight}
                       onSwipeLeft={handleSwipeLeft}
+                      onOpenComments={() => setCommentsModalOpen(true)}
                     />
                   );
                 })}
@@ -496,6 +506,39 @@ export default function SocialSwipePage() {
         onOpenChange={setLoginPromptOpen}
         reason={loginPromptReason}
       />
+
+      {posts[currentIndex] && (
+        <CommentModal
+          postId={posts[currentIndex].id}
+          open={commentsModalOpen}
+          onOpenChange={setCommentsModalOpen}
+          commentsCount={posts[currentIndex].comments_count}
+          onCommentAdded={() => {
+            setPosts((prev) => {
+              const updated = [...prev];
+              if (updated[currentIndex]) {
+                updated[currentIndex] = {
+                  ...updated[currentIndex],
+                  comments_count: (updated[currentIndex].comments_count || 0) + 1,
+                };
+              }
+              return updated;
+            });
+          }}
+          onCommentDeleted={() => {
+            setPosts((prev) => {
+              const updated = [...prev];
+              if (updated[currentIndex]) {
+                updated[currentIndex] = {
+                  ...updated[currentIndex],
+                  comments_count: Math.max(0, (updated[currentIndex].comments_count || 0) - 1),
+                };
+              }
+              return updated;
+            });
+          }}
+        />
+      )}
     </MainLayout>
   );
 }
