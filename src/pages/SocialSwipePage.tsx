@@ -330,21 +330,21 @@ export default function SocialSwipePage() {
 
   return (
     <MainLayout>
-      <div className="min-h-screen flex flex-col max-w-lg mx-auto px-4 py-6 md:py-10">
+      <div className="h-[calc(100dvh-64px)] md:h-[calc(100dvh-80px)] flex flex-col max-w-lg mx-auto px-4 py-4 md:py-6 overflow-hidden">
 
         {/* ── Header ── */}
-        <div className="mb-6 flex flex-col gap-4">
+        <div className="mb-4 flex flex-col gap-3 shrink-0">
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="font-montserrat text-2xl font-semibold tracking-tight text-foreground">
+              <h1 className="font-montserrat text-xl md:text-2xl font-semibold tracking-tight text-foreground">
                 Discover
               </h1>
-              <p className="font-montserrat text-xs text-muted-foreground mt-0.5 tracking-wide">
+              <p className="font-montserrat text-[10px] md:text-xs text-muted-foreground mt-0.5 tracking-wide">
                 Tonight's inspiration
               </p>
             </div>
             {remaining > 0 && (
-              <span className="font-montserrat text-xs text-muted-foreground tabular-nums mt-1">
+              <span className="font-montserrat text-[10px] md:text-xs text-muted-foreground tabular-nums mt-1">
                 {currentIndex + 1} / {posts.length}
               </span>
             )}
@@ -359,7 +359,7 @@ export default function SocialSwipePage() {
                 setSearchQuery(e.target.value);
               }}
               placeholder="Search drinks, moods, bars..."
-              className="pl-10 h-11 bg-muted/40 border-border/40 focus:bg-muted/60 transition-all font-montserrat text-sm"
+              className="pl-10 h-9 bg-muted/40 border-border/40 focus:bg-muted/60 transition-all font-montserrat text-xs"
             />
             {searchQuery && (
               <button
@@ -373,13 +373,12 @@ export default function SocialSwipePage() {
         </div>
 
         {/* ── Card stack ── */}
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
           {remaining > 0 ? (
             <>
               {/* Stack container */}
               <div
-                className="relative w-full"
-                style={{ height: 'min(72vh, 580px)' }}
+                className="relative w-full flex-1 min-h-0"
               >
                 {/* Render up to 3 cards (back to front) */}
                 {[...visiblePosts].reverse().map((post, reversedIdx) => {
@@ -401,24 +400,24 @@ export default function SocialSwipePage() {
               </div>
 
               {/* ── Hint ── */}
-              <p className="text-center font-montserrat text-[11px] text-muted-foreground/50 tracking-wider mt-4 select-none">
+              <p className="text-center font-montserrat text-[10px] text-muted-foreground/50 tracking-wider my-2 select-none shrink-0">
                 drag  ·  or use buttons below
               </p>
 
               {/* ── Action buttons ── */}
-              <div className="flex justify-center items-center gap-8 mt-5">
+              <div className="flex justify-center items-center gap-6 md:gap-8 py-2 shrink-0">
                 {/* Skip */}
                 <button
                   type="button"
                   onClick={handleButtonSkip}
                   aria-label="Skip"
                   className={cn(
-                    'w-14 h-14 rounded-full flex items-center justify-center transition-all duration-150',
+                    'w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-all duration-150',
                     'bg-muted border border-border',
                     'hover:bg-muted/80 hover:scale-105 active:scale-95'
                   )}
                 >
-                  <X className="h-5 w-5 text-muted-foreground" />
+                  <X className="h-4 w-4 md:h-5 md:w-5 text-muted-foreground" />
                 </button>
 
                 {/* Save (primary) */}
@@ -427,12 +426,12 @@ export default function SocialSwipePage() {
                   onClick={handleButtonSave}
                   aria-label="Save"
                   className={cn(
-                    'w-16 h-16 rounded-full flex items-center justify-center transition-all duration-150',
+                    'w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center transition-all duration-150',
                     'bg-primary',
                     'hover:opacity-90 hover:scale-105 active:scale-95 glow-primary'
                   )}
                 >
-                  <Heart className="h-6 w-6 text-primary-foreground" />
+                  <Heart className="h-5 w-5 md:h-6 md:w-6 text-primary-foreground" />
                 </button>
 
                 {/* Bookmark */}
@@ -454,12 +453,12 @@ export default function SocialSwipePage() {
                   }}
                   aria-label="Bookmark"
                   className={cn(
-                    'w-14 h-14 rounded-full flex items-center justify-center transition-all duration-150',
+                    'w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-all duration-150',
                     'bg-muted border border-border',
                     'hover:bg-muted/80 hover:scale-105 active:scale-95'
                   )}
                 >
-                  <Bookmark className="h-5 w-5 text-muted-foreground" />
+                  <Bookmark className="h-4 w-4 md:h-5 md:w-5 text-muted-foreground" />
                 </button>
               </div>
             </>
