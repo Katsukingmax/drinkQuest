@@ -27,3 +27,8 @@ package-lock.json
 .sync
 history/*.json
 .vite_cache
+
+# Local AI/work artifacts
+.skills/
+tasks/
+historical_context.txt
